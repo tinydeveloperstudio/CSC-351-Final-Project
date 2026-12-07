@@ -38,7 +38,7 @@ From this project folder:
 npm install
 ```
 
-Copy `.env.example` to `.env`, then edit `.env`:
+Copy a file named `.env` and copy the below section:
 
 ```env
 PORT=3000
