@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graduate School Database Explorer</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--ink:#172033;--muted:#6b7280;--line:#e5e9f2;--brand:#4f46e5;--brand2:#eef2ff;--good:#0f766e;--shadow:0 10px 30px rgba(25,35,65,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#111a34;color:#fff;padding:25px clamp(18px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}.logo{width:43px;height:43px;border-radius:13px;background:#6d67f5;display:grid;place-items:center;font-size:22px}.brand h1{font-size:20px;margin:0}.brand p{margin:2px 0 0;color:#b9c2dc;font-size:13px}
+.status{font-size:12px;border:1px solid #465171;padding:7px 11px;border-radius:30px;color:#dbe4ff}.status:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#f59e0b;margin-right:8px}.status.connected:before{background:#34d399}
+main{max-width:1440px;margin:auto;padding:28px clamp(16px,3vw,42px) 50px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:22px;flex-wrap:wrap}.intro h2{font-size:26px;margin:0 0 4px}.intro p{margin:0;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}.metric,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.metric{padding:18px 20px}.metric span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.metric strong{display:block;font-size:27px;margin-top:5px}.metric small{color:var(--muted)}
+.workspace{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}.sidebar{padding:18px;position:sticky;top:16px}.panel h3{margin:0;font-size:16px}.subhead{font-size:12px;color:var(--muted);margin:4px 0 14px}
+.table-list{display:grid;gap:7px}.table-btn{width:100%;text-align:left;border:1px solid transparent;background:transparent;padding:10px 11px;border-radius:10px;cursor:pointer;color:#334155;font:inherit;display:flex;justify-content:space-between;align-items:center}.table-btn:hover,.table-btn.active{background:var(--brand2);color:var(--brand);border-color:#dfe3ff}.table-btn small{font-size:11px;color:#8b93a7}
+.content{display:grid;gap:18px;min-width:0}.panel{padding:20px}.panel-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+input,select,textarea{font:inherit;border:1px solid #d9deea;border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink)}input:focus,select:focus,textarea:focus{outline:2px solid #c7d2fe;border-color:var(--brand)}
+input[type=search]{min-width:220px}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:600;cursor:pointer;background:var(--brand);color:white}.btn:hover{background:#4338ca}.btn.secondary{background:#eef0f7;color:#344054}.btn.secondary:hover{background:#e2e6f0}.btn:disabled{opacity:.55;cursor:not-allowed}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:11px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line)}th{background:#f8f9fc;color:#5b6475;font-size:11px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0}tbody tr:hover{background:#fafbff}tbody tr:last-child td{border-bottom:0}.empty{padding:30px;text-align:center;color:var(--muted)}
+.query-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.query-grid label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.query-grid select,.query-grid input{width:100%}.query-editor{width:100%;min-height:115px;resize:vertical;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;background:#10182d;color:#e5eaf8;border-color:#273451}.hint{font-size:12px;color:var(--muted);margin:8px 0 0}.notice{padding:12px 14px;border-radius:10px;background:#fff8e8;border:1px solid #f3dfad;color:#775b16;font-size:12px;margin-top:14px}.message{font-size:13px;color:var(--muted);min-height:20px}.message.error{color:#b42318}.message.success{color:var(--good)}
+.examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.chip{border:1px solid #dfe3ee;background:#f8f9fc;color:#465168;padding:6px 9px;border-radius:30px;font-size:11px;cursor:pointer}.chip:hover{border-color:#a5b4fc;color:var(--brand)}
+footer{color:#8b93a7;text-align:center;font-size:12px;margin-top:25px}
+@media(max-width:900px){.metrics{grid-template-columns:repeat(2,1fr)}.workspace{grid-template-columns:1fr}.sidebar{position:static}.table-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.metrics{grid-template-columns:1fr 1fr;gap:9px}.metric{padding:13px}.metric strong{font-size:22px}.panel{padding:15px}.query-grid{grid-template-columns:1fr}input[type=search]{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">⌘</div><div><h1>Graduate School Database Explorer</h1><p>CSC 351 · Database visualizer</p></div></div>
+  <div id="connectionStatus" class="status">API not connected</div>
+</header>
+<main>
+  <section class="intro"><div><h2>Database overview</h2><p>Explore schools, departments, students, faculty, and research projects.</p></div><button class="btn secondary" id="refreshBtn">↻ Refresh overview</button></section>
+  <section class="metrics">
+    <div class="metric"><span>Graduate schools</span><strong id="count-GradSchool">—</strong><small>GradSchool records</small></div>
+    <div class="metric"><span>Departments</span><strong id="count-Department">—</strong><small>Department records</small></div>
+    <div class="metric"><span>Students</span><strong id="count-Student">—</strong><small>Student records</small></div>
+    <div class="metric"><span>Projects</span><strong id="count-Project">—</strong><small>Project records</small></div>
+  </section>
+  <div class="workspace">
+    <aside class="panel sidebar">
+      <h3>Database tables</h3><p class="subhead">Choose a table to browse its records.</p>
+      <div class="table-list" id="tableList">
+        <button class="table-btn active" data-table="GradSchool">🏛️ GradSchool <small>schools</small></button>
+        <button class="table-btn" data-table="Department">▦ Department <small>departments</small></button>
+        <button class="table-btn" data-table="Student">👩‍🎓 Student <small>students</small></button>
+        <button class="table-btn" data-table="Faculty">👩‍🏫 Faculty <small>faculty</small></button>
+        <button class="table-btn" data-table="Project">◈ Project <small>projects</small></button>
+        <button class="table-btn" data-table="Academic">▤ Academic <small>type</small></button>
+        <button class="table-btn" data-table="Personal">▤ Personal <small>type</small></button>
+        <button class="table-btn" data-table="Professional">▤ Professional <small>type</small></button>
+      </div>
+      <div class="notice">This interface sends read-only SQL requests to your API. It does not connect directly to MySQL from the browser.</div>
+    </aside>
+    <section class="content">
+      <div class="panel">
+        <div class="panel-top"><div><h3 id="browseTitle">GradSchool</h3><p class="subhead" id="browseDescription">Browse records from the selected table.</p></div>
+          <div class="toolbar"><input type="search" id="tableSearch" placeholder="Filter loaded rows…"><button class="btn secondary" id="loadTableBtn">Load records</button></div>
+        </div>
+        <div class="table-wrap"><table><thead id="resultHead"></thead><tbody id="resultBody"><tr><td class="empty">Connect your API, then load a table.</td></tr></tbody></table></div>
+        <div class="panel-top" style="margin:12px 0 0"><span class="message" id="tableMessage">No data loaded.</span><span class="hint" id="rowCount"></span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-top"><div><h3>Query builder</h3><p class="subhead">Build a simple filtered SELECT query.</p></div></div>
+        <div class="query-grid">
+          <div><label for="builderTable">Table</label><select id="builderTable"><option>GradSchool</option><option>Department</option><option>Student</option><option>Faculty</option><option>Project</option><option>Academic</option><option>Personal</option><option>Professional</option></select></div>
+          <div><label for="filterColumn">Filter column</label><input id="filterColumn" placeholder="e.g. SchoolCity"></div>
+          <div><label for="filterValue">Contains / matches</label><input id="filterValue" placeholder="e.g. Milwaukee"></div>
+          <div><label for="limitSelect">Maximum rows</label><select id="limitSelect"><option>25</option><option selected>100</option><option>250</option><option>500</option></select></div>
+        </div>
+        <div class="toolbar" style="margin-top:14px"><button class="btn" id="buildQueryBtn">Run query</button><button class="btn secondary" id="clearFilterBtn">Clear filters</button></div>
+        <p class="hint">The column name must exist in the selected table. Filter values are parameterized by the API contract.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-top"><div><h3>SQL query console</h3><p class="subhead">Run custom read-only SELECT statements against the database API.</p></div></div>
+        <textarea class="query-editor" id="sqlInput" spellcheck="false">SELECT Student.StudentName, GradSchool.SchoolName
+FROM Student
+JOIN GradSchool ON Student.SchoolID = GradSchool.SchoolID
+LIMIT 100;</textarea>
+        <div class="toolbar" style="margin-top:12px"><button class="btn" id="runSqlBtn">▶ Run SELECT</button><button class="btn secondary" id="sampleBtn">Load sample query</button></div>
+        <div class="examples">
+          <button class="chip" data-sql="SELECT * FROM GradSchool LIMIT 100;">All schools</button>
+          <button class="chip" data-sql="SELECT Student.StudentName, Student.StudentMajor, Department.DepartmentName, GradSchool.SchoolName FROM Student JOIN Department ON Student.DepartmentID = Department.DepartmentID JOIN GradSchool ON Student.SchoolID = GradSchool.SchoolID LIMIT 100;">Students + school + department</button>
+          <button class="chip" data-sql="SELECT Project.ProjectName, Student.StudentName, Faculty.FacultyName, Project.StartDate, Project.EndDate FROM Project JOIN Student ON Project.StudentID = Student.StudentID JOIN Faculty ON Project.FacultyID = Faculty.FacultyID LIMIT 100;">Project supervision</button>
+          <button class="chip" data-sql="SELECT Department.DepartmentName, COUNT(Student.StudentID) AS StudentCount FROM Department LEFT JOIN Student ON Department.DepartmentID = Student.DepartmentID GROUP BY Department.DepartmentName ORDER BY StudentCount DESC;">Students by department</button>
+        </div>
+        <p id="queryMessage" class="message" style="margin:12px 0 0">Ready.</p>
+      </div>
+    </section>
+  </div>
+  <footer>Graduate School Database Explorer · Read-only visualization interface</footer>
+</main>
+<script>
+/*
+  BACKEND CONTRACT
+  ----------------
+  Set API_BASE_URL to your backend's URL.
+  POST {API_BASE_URL}/api/query
+  JSON request:  { "sql": "SELECT ...", "params": [] }
+  JSON response: { "columns": ["col1", "col2"], "rows": [{"col1":"value"}] }
+
+  Optional:
+  GET {API_BASE_URL}/api/health  -> { "status": "ok" }
+
+  The API server must authenticate/authorize requests, use a read-only DB account,
+  validate SQL as SELECT-only, parameterize values, and enforce row/time limits.
+  Never expose MySQL credentials or connect directly to MySQL from browser JS.
+*/
+const API_BASE_URL = "http://localhost:3000"; // <-- Change to your backend API URL
+const API_QUERY_ENDPOINT = `${API_BASE_URL}/api/query`;
+const TABLES = ["GradSchool","Department","Student","Faculty","Project","Academic","Personal","Professional"];
+const state = { selectedTable:"GradSchool", rows:[], columns:[] };
+const $ = id => document.getElementById(id);
+
+async function apiQuery(sql, params=[]) {
+  const response = await fetch(API_QUERY_ENDPOINT, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({sql, params})
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(()=> "");
+    throw new Error(`API request failed (${response.status})${detail ? ": "+detail : ""}`);
+  }
+  const payload = await response.json();
+  if (!payload || !Array.isArray(payload.columns) || !Array.isArray(payload.rows)) {
+    throw new Error("Unexpected API response. Expected { columns: [], rows: [] }.");
+  }
+  return payload;
+}
+function setStatus(connected, text) {
+  $("connectionStatus").textContent = text;
+  $("connectionStatus").classList.toggle("connected", connected);
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function renderTable(columns, rows) {
+  state.columns = columns; state.rows = rows;
+  $("resultHead").innerHTML = `<tr>${columns.map(c=>`<th>${escapeHtml(c)}</th>`).join("")}</tr>`;
+  renderFilteredRows();
+}
+function renderFilteredRows() {
+  const term = $("tableSearch").value.trim().toLowerCase();
+  const rows = state.rows.filter(row => !term || Object.values(row).some(v=>String(v ?? "").toLowerCase().includes(term)));
+  $("resultBody").innerHTML = rows.length ? rows.map(row=>`<tr>${state.columns.map(c=>`<td>${escapeHtml(row[c])}</td>`).join("")}</tr>`).join("") : `<tr><td class="empty" colspan="${Math.max(state.columns.length,1)}">No matching records.</td></tr>`;
+  $("rowCount").textContent = `${rows.length} shown · ${state.rows.length} returned`;
+}
+async function loadTable(table=state.selectedTable) {
+  state.selectedTable = table;
+  $("browseTitle").textContent = table;
+  $("browseDescription").textContent = `Browse records from ${table}.`;
+  $("tableMessage").textContent = "Loading…";
+  try {
+    const result = await apiQuery(`SELECT * FROM \`${table}\` LIMIT 100`);
+    renderTable(result.columns,result.rows);
+    $("tableMessage").textContent = "Records loaded successfully.";
+    $("tableMessage").className = "message success";
+    setStatus(true,"API connected");
+  } catch(err) {
+    $("tableMessage").textContent = err.message;
+    $("tableMessage").className = "message error";
+    setStatus(false,"API unavailable");
+  }
+}
+async function refreshOverview() {
+  const counts = ["GradSchool","Department","Student","Project"];
+  try {
+    const values = await Promise.all(counts.map(async table=>{
+      const result = await apiQuery(`SELECT COUNT(*) AS total FROM \`${table}\``);
+      return [table, result.rows[0]?.total ?? 0];
+    }));
+    values.forEach(([table,count])=>$(`count-${table}`).textContent=Number(count).toLocaleString());
+    setStatus(true,"API connected");
+  } catch(err) {
+    counts.forEach(table=>$(`count-${table}`).textContent="—");
+    setStatus(false,"API unavailable");
+    $("tableMessage").textContent = err.message;
+    $("tableMessage").className = "message error";
+  }
+}
+function validateSelect(sql) {
+  const trimmed = sql.trim();
+  // Client-side convenience guard only. The backend must independently enforce read-only SQL.
+  if (!/^SELECT\b/i.test(trimmed) || /;\s*\S/.test(trimmed) || /\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|TRUNCATE|REPLACE|GRANT|REVOKE|CALL|LOAD|OUTFILE|INFILE)\b/i.test(trimmed)) {
+    throw new Error("Only a single read-only SELECT statement is allowed.");
+  }
+  return trimmed.replace(/;+\s*$/,"");
+}
+async function runCustomQuery(sql) {
+  $("queryMessage").textContent = "Running query…";
+  $("queryMessage").className = "message";
+  try {
+    const safeSql = validateSelect(sql);
+    const result = await apiQuery(safeSql);
+    renderTable(result.columns,result.rows);
+    $("browseTitle").textContent = "Query results";
+    $("browseDescription").textContent = "Results returned by your SQL API.";
+    $("queryMessage").textContent = `${result.rows.length} row(s) returned.`;
+    $("queryMessage").className = "message success";
+    $("tableMessage").textContent = "Query completed.";
+    $("tableMessage").className = "message success";
+    setStatus(true,"API connected");
+  } catch(err) {
+    $("queryMessage").textContent = err.message;
+    $("queryMessage").className = "message error";
+    setStatus(false,err.message.startsWith("Only") ? "Query blocked" : "API error");
+  }
+}
+$("tableList").addEventListener("click",e=>{
+  const button=e.target.closest("[data-table]"); if(!button)return;
+  document.querySelectorAll(".table-btn").forEach(b=>b.classList.toggle("active",b===button));
+  $("tableSearch").value=""; loadTable(button.dataset.table);
+});
+$("loadTableBtn").addEventListener("click",()=>loadTable());
+$("refreshBtn").addEventListener("click",refreshOverview);
+$("tableSearch").addEventListener("input",renderFilteredRows);
+$("runSqlBtn").addEventListener("click",()=>runCustomQuery($("sqlInput").value));
+$("sampleBtn").addEventListener("click",()=>{
+  $("sqlInput").value="SELECT Student.StudentName, GradSchool.SchoolName\nFROM Student\nJOIN GradSchool ON Student.SchoolID = GradSchool.SchoolID\nLIMIT 100;";
+});
+document.querySelectorAll("[data-sql]").forEach(button=>button.addEventListener("click",()=>{
+  $("sqlInput").value=button.dataset.sql;
+  runCustomQuery(button.dataset.sql);
+}));
+$("buildQueryBtn").addEventListener("click",async()=>{
+  const table=$("builderTable").value, column=$("filterColumn").value.trim(), value=$("filterValue").value.trim(), limit=Number($("limitSelect").value);
+  if(!Number.isInteger(limit)||limit<1||limit>500){$("queryMessage").textContent="Choose a row limit from 1 to 500.";return;}
+  if(column && !/^[A-Za-z_][A-Za-z0-9_]*$/.test(column)){$("queryMessage").textContent="Enter a valid column name.";return;}
+  // Column identifiers are syntax, not values. The backend should validate identifiers against schema metadata.
+  const sql = column && value
+    ? `SELECT * FROM \`${table}\` WHERE \`${column}\` LIKE ? LIMIT ${limit}`
+    : `SELECT * FROM \`${table}\` LIMIT ${limit}`;
+  try {
+    const result = await apiQuery(sql, column && value ? [`%${value}%`] : []);
+    renderTable(result.columns, result.rows);
+    $("browseTitle").textContent = "Query results";
+    $("browseDescription").textContent = `Filtered results from ${table}.`;
+    $("queryMessage").textContent = `${result.rows.length} row(s) returned.`;
+    $("queryMessage").className = "message success";
+    $("tableMessage").textContent = "Query completed.";
+    $("tableMessage").className = "message success";
+    setStatus(true, "API connected");
+  } catch (err) {
+    $("queryMessage").textContent = err.message;
+    $("queryMessage").className = "message error";
+  }
+});
+$("clearFilterBtn").addEventListener("click",()=>{
+  $("filterColumn").value="";$("filterValue").value="";$("queryMessage").textContent="Filters cleared.";
+});
+refreshOverview();
+</script>
+</body>
+</html>
