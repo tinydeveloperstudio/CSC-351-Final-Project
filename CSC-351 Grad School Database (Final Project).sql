@@ -23,14 +23,27 @@ Values	("Carroll University", "Waukesha", "carrollu@example.edu"),
         ("University of Wisconsin - Madison", "Madison", "uwmadison@example.edu"),
         ("New York University", "New York City", "nyu@example.edu"),
         ("Carnegie Mellon University", "Pittsburgh", "cmu@example.edu"),
-        ("Marquette University", "Milwaukee", "marquette@example.edu");
+        ("Marquette University", "Milwaukee", "marquette@example.edu"),
+		("University of Wisconsin - Milwaukee", "Milwaukee", "uwmilwaukee@example.edu"),
+        ("University of Texas - Austin", "Austin", "uta@example.edu"),
+        ("University of California - San Diego", "San Diego", "ucsd@example.edu"),
+		("University of California - Berkeley", "Berkeley", "ucb@example.edu"),
+        ("University of California - Los Angeles", "Los Angeles", "ucla@example.edu"),
+        ("University of California - Davis", "Davis", "ucd@example.edu"),
+        ("University of California - Santa Barbara", "Santa Barbara", "ucsb@example.edu"),
+        ("University of Chicago", "Chicago", "uchicago@example.edu"),
+        ("Northwestern University", "Chicago", "northwestern@example.edu"),
+        ("University of Illinois - Urbana Champaign", "Urbana Champaign", "uiuc@example.edu"),
+        ("University of Nevada - Reno", "Reno", "unr@example.edu");
         
-INSERT INTO GradSchool (SchoolName, SchoolCity, SchoolEmail)
-VALUES	("University of Wisconsin - Milwaukee", "Milwaukee", "uwmilwaukee@example.edu");
-
 SELECT * FROM GradSchool;
 
 SELECT * FROM GradSchool WHERE SchoolCity LIKE "Milwaukee";
+
+/* Query to test if duplicate schools can be entered with name and city 
+INSERT INTO GradSchool (SchoolName, SchoolCity, SchoolEmail) 
+Values	("Carroll University", "Waukesha", "carrollu@example.edu");
+Will error if the entries above are inserted*/
 
 
 /*A department needs all the values to exist, so not null*/
@@ -69,10 +82,14 @@ CREATE TABLE Student (
     CONSTRAINT		StudentPK		PRIMARY KEY (StudentID),
     CONSTRAINT		SchoolFK		FOREIGN KEY (SchoolID)
 									REFERENCES GradSchool(SchoolID)
-                                    ON DELETE CASCADE,
+                                    ON DELETE CASCADE
+                                    ON UPDATE CASCADE,
 	CONSTRAINT		DepartmentFK	FOREIGN KEY (DepartmentID)
 									REFERENCES Department(DepartmentID)
                                     ON DELETE CASCADE
+                                    ON UPDATE CASCADE,
+	CONSTRAINT		StudentAK		UNIQUE (StudentName, DepartmentID, SchoolID),
+    CONSTRAINT		StudentSchoolAK	UNIQUE (StudentID, SchoolID)
 );
 
 /*Test queries*/
@@ -80,15 +97,27 @@ INSERT INTO Student (StudentName, DepartmentID, SchoolID, StudentEmail, StudentM
 Values	("John Smith", 2, 3, "jsmith@example.edu", "Physics"),
 		("Timmy Turner", 1, 1, "tturner@example.edu", "Business Administration"),
         ("Yasmine Romero", 11, 7, "yromero@example.edu", "Special Education"),
-        ("Ella O'Neil", 5, 4, "eoneil@example.edu", "Illustration"),
+        ("Ella O'Neil", 5, 4, "eoneil@example.edu", "Graphic Design"),
         ("Brock Nelson", 6, 2, "bnelson@example.edu", "Electrical Engineering"),
-        ("Beck Bledsoe", 7, 2, "bbledsoe@example.edu", "Computer Science");
-        
+        ("Beck Bledsoe", 7, 2, "bbledsoe@example.edu", "Computer Science"),
+        ("Frank Sonata", 3, 8, "fsonata@example.edu", "Quantum Computing"),
+        ("Herm Tykes", 9, 12, "htykes@example.edu", "Vascular Medicine"),
+        ("Ashlyn Dira", 5, 16, "adira@example.edu", "Illustration"),
+        ("Emily Gerald", 11, 14, "egerald@example.edu", "EMT Education"),
+        ("Paige Yunne", 5, 4, "pyunne@example.edu", "Broadway Theatre"),
+        ("Phillip Jankero", 1, 7, "pjankero@example.edu", "Investing"),
+        ("Jennifer Romanov", 10, 13, "jromanav@example.edu", "Defense Law");
+
+/*Test query for duplicate students. Students can only belong to one department, & school, and have one ID
+INSERT INTO Student (StudentName, DepartmentID, SchoolID, StudentEmail, StudentMajor)
+VALUES ("John Smith", 2, 4, "jsmish@example.edu", "Physics"); 
+Will fail if the entries above are inserted*/
+
 SELECT Student.StudentName, GradSchool.SchoolName 
 FROM Student JOIN GradSchool WHERE Student.SchoolID = GradSchool.SchoolID
 AND GradSchool.SchoolID = 2;
 
-/*A patient needs all the values to exist, so not null*/
+/*A faculty member needs all the values to exist, so not null*/
 CREATE TABLE Faculty (
 	FacultyID		INT				NOT NULL AUTO_INCREMENT,
     FacultyName		CHAR(30)		NOT NULL,
@@ -99,27 +128,43 @@ CREATE TABLE Faculty (
     CONSTRAINT		FacultyPK			PRIMARY KEY (FacultyID),
     CONSTRAINT		FacultyDepartmentFK	FOREIGN KEY (DepartmentID)
 										REFERENCES Department(DepartmentID)
-										ON DELETE CASCADE,
+										ON DELETE CASCADE
+                                        ON UPDATE CASCADE,
 	CONSTRAINT		FacultySchoolFK		FOREIGN KEY (SchoolID)
 										REFERENCES GradSchool(SchoolID)
 										ON DELETE CASCADE
+                                        ON UPDATE CASCADE,
+	CONSTRAINT		FacultyFK			UNIQUE (FacultyName, DepartmentID, SchoolID),
+    CONSTRAINT		FacultySchoolAK		UNIQUE (FacultyID, SchoolID)
 );
 
 /*Test queries*/
 INSERT INTO Faculty (FacultyName, DepartmentID, SchoolID, FacultyEmail) 
-Values	("Dr. Jane Doe", 7, 6, "jdoe@example.edu"),
-		("Dr. Hannah Umbridge", 11, 7, "humbridge@example.edu"),
-        ("Dr. Sam Jackson", 1, 3, "sjackson@example.edu"),
-        ("Dr. Cameron Neetz", 4, 4, "cneetz@example.edu"),
-        ("Dr. Noah Hun", 4, 1, "nhun@example.edu"),
-        ("Dr. Tina Wayne", 9, 5, "twayne@example.edu"),
-        ("Dr. Quinn Tio", 6, 2, "qtio@example.edu");
+Values	("Dr. Harry Potter", 2, 3, "hpotter@example.edu"),
+		("Dr. Ron Swanson", 1, 1, "rswanson@example.edu"),
+        ("Dr. Mike Craft", 11, 7, "mcraft@example.edu"),
+        ("Dr. Joseph Nail", 5, 4, "jnail@example.edu"),
+        ("Dr. Wyatt Harm", 6, 2, "wharm@example.edu"),
+        ("Dr. Hermione Granger", 7, 2, "hgranger@example.edu"),
+        ("Dr. Anya Pashkov", 3, 8, "apashkov@example.edu"),
+        ("Dr. Tim Jule", 9, 12, "tjule@example.edu"),
+        ("Dr. Kevin Ballas", 5, 16, "kballas@example.edu"),
+        ("Dr. Edison Ford", 11, 14, "eford@example.edu"),
+        ("Dr. June Gyro", 5, 4, "jgyro@example.edu"),
+        ("Dr. Glen Jean", 1, 7, "gjean@example.edu"),
+        ("Dr. Adam Hand", 10, 13, "ahand@example.edu");
 
-SELECT Faculty.FacultyName, GradSchool.SchoolName, Department.DepartmentName
+/*Test query for duplicate faculty (cannot have duplicates)
+INSERT INTO Faculty (FacultyName, DepartmentID, SchoolID, FacultyEmail) 
+Values	("Dr. Harry Potter", 2, 3, "hpotter@example.edu");
+Will error if the entries above are inserted*/
+
+
+SELECT Faculty.FacultyName, GradSchool.SchoolName, Department.DepartmentName, Faculty.SchoolID
 FROM Faculty JOIN GradSchool JOIN Department
 WHERE Faculty.DepartmentID = Department.DepartmentID 
 AND Faculty.SchoolID = GradSchool.SchoolID 
-ORDER BY (Faculty.DepartmentID) ASC;
+ORDER BY (Faculty.FacultyID) ASC;
 
 /*A project needs all the values except an end date to exist, so not null for everything except end date*/
 CREATE TABLE Project (
@@ -129,29 +174,41 @@ CREATE TABLE Project (
     ProjectName			CHAR(60)		NOT NULL,
     StartDate			DATE			NOT NULL,
     EndDate				DATE			NULL,
+    SchoolID			INT				NOT NULL,
     
     CONSTRAINT			ProjectPK					PRIMARY KEY (ProjectID, StudentID, FacultyID),
-    CONSTRAINT			ProjectStudentFK			FOREIGN KEY (StudentID)
-													REFERENCES Student(StudentID)
-                                                    ON DELETE CASCADE,
-	CONSTRAINT			ProjectFacultyFK			FOREIGN KEY (FacultyID)
-													REFERENCES Faculty(FacultyID)
+    CONSTRAINT			ProjectStudentFK			FOREIGN KEY (StudentID, SchoolID)
+													REFERENCES Student(StudentID, SchoolID)
                                                     ON DELETE CASCADE
+                                                    ON UPDATE CASCADE,
+	CONSTRAINT			ProjectFacultyFK			FOREIGN KEY (FacultyID, SchoolID)
+													REFERENCES Faculty(FacultyID, SchoolID)
+                                                    ON DELETE CASCADE
+                                                    ON UPDATE CASCADE
 );
 
 /*Test Queries*/
-INSERT INTO Project (StudentID, FacultyID, ProjectName, StartDate, EndDate) 
-Values	(1, 1, "Machine Learning in Aerospace Applications", '2026-07-25', NULL),
-		(2, 2, "Education as it Evolves with AI", '2026-11-02', NULL),
-        (3, 3, "Curating Business Practices to Gameified Futures", '2025-01-07', '2026-06-07'),
-        (4, 4, "Using Shakespeare to Define Modern English", '2021-09-08', '2023-10-12'),
-        (5, 5, "Communication Accessibility - Why is it Necessary?", '2026-12-02', NULL),
-        (6, 6, "Vascular Sonography and Recent Technological Improvements", '2026-08-25', NULL);
+INSERT INTO Project (StudentID, FacultyID, ProjectName, StartDate, EndDate, SchoolID) 
+Values	(1, 1, "Aerospace Principles for Efficient Space Travel", '2025-01-07', '2026-06-07', 3),
+		(2, 2, "Personal Affairs and Their Affect on Stocks", '2026-12-05', NULL, 1),
+		(3, 3, "Educational Quality as it Evolves with AI", '2026-07-25', NULL, 7),
+		(4, 4, "Art, Technology, and Their Intersection", '2026-11-02', NULL, 4),
+        (5, 5, "Reverse Engineering Soup - What Does it Become?", '2022-03-24', '2024-12-09', 2),
+        (6, 6, "Understanding How LLMs Are Affecting Society", '2021-09-08', '2023-10-12', 2),
+        (7, 7, "Fibonnacci's Sequence and Examples in Life", '2026-12-02', NULL, 8),
+        (8, 8, "Vascular Technology as it is Applied in the World", '2026-08-25', NULL, 12);
+
+/*Test query for student and faculty from different schools
+INSERT INTO Project (StudentID, FacultyID, ProjectName, StartDate, EndDate, SchoolID) 
+Values	(1, 2, "Aerospace Principles for Efficient Space Travel", '2025-01-07', '2026-06-07', 3);
+Will error if the above entries are inserted*/
         
-SELECT Student.StudentName, Faculty.FacultyName, Project.ProjectName, Project.StartDate, Project.EndDate
+SELECT Student.StudentName, Faculty.FacultyName, Project.ProjectName, Project.StartDate, Project.EndDate, Project.ProjectID
 FROM Project JOIN Student JOIN Faculty
 WHERE Project.StudentID = Student.StudentID
 AND Project.FacultyID = Faculty.FacultyID;
+
+SELECT * FROM Project;
 
 
 /*An academic project needs all the values to exist, so not null*/
@@ -163,17 +220,20 @@ CREATE TABLE Academic (
     CONSTRAINT			AcademicProjectFK		FOREIGN KEY (ProjectID)
 												REFERENCES Project(ProjectID)
 												ON DELETE CASCADE
+                                                ON UPDATE CASCADE
 );
 
 /*Test queries*/
 INSERT INTO Academic (ProjectID, TopicDescription) 
-Values	(1, "Explores the various applications of machine learning using real world scenarios."),
-		(2, "Delves into education and its recent changes in light of AI advancements."),
-        (3, "Explores gameifying business practices using models that games use for players.");
+Values	(17, "Explores the various applications of aerospace principles in real world scenarios."),
+		(18, "Researches how personal information about business CEOs can affect their business's stock."),
+        (19, "Finds examples of AI being used in regards to education and how they affect students.");
 
-SELECT Project.ProjectName, Academic.TopicDescription
-FROM Academic JOIN Project
-WHERE Academic.ProjectID = Project.ProjectID;
+SELECT DISTINCT Project.ProjectName, Academic.TopicDescription, Student.StudentName, Faculty.FacultyName, Project.SchoolID
+FROM Academic JOIN Project JOIN Faculty JOIN Student
+WHERE Academic.ProjectID = Project.ProjectID
+AND Project.StudentID = Student.StudentID
+AND Project.FacultyID = Faculty.FacultyID;
 
 /*A personal project needs all the values to exist, so not null*/
 CREATE TABLE Personal (
@@ -184,16 +244,18 @@ CREATE TABLE Personal (
     CONSTRAINT			PersonalProjectFK		FOREIGN KEY (ProjectID)
 												REFERENCES Project(ProjectID)
 												ON DELETE CASCADE
+                                                ON UPDATE CASCADE
 );
 
 /*Test Queries*/
 INSERT INTO Personal (ProjectID, TopicDescription) 
-Values	(4, "Dives into Shakespeare and his works and explores how they apply to modern English."),
-		(5, "Researches various forms of accessibility in communication and their importance.");
+Values	(20, "Dives into the areas of intersection between art and technology in media."),
+		(21, "Researches and reverse engineers various soup recipes to understand what went into the process of creating them.");
 
-SELECT DISTINCT Project.ProjectName, Personal.TopicDescription, Faculty.FacultyName
-FROM Personal JOIN Project JOIN Faculty
+SELECT DISTINCT Project.ProjectName, Personal.TopicDescription, Student.StudentName, Faculty.FacultyName, Project.SchoolID
+FROM Personal JOIN Project JOIN Faculty JOIN Student
 WHERE Personal.ProjectID = Project.ProjectID
+AND Project.StudentID = Student.StudentID
 AND Project.FacultyID = Faculty.FacultyID;
 
 /*A professional project needs all the values to exist, so not null*/
@@ -205,19 +267,23 @@ CREATE TABLE Professional (
     CONSTRAINT			ProfessionalProjectFK	FOREIGN KEY (ProjectID)
 												REFERENCES Project(ProjectID)
 												ON DELETE CASCADE
+                                                ON UPDATE CASCADE
 );
 
 /*Test queries*/
 INSERT INTO Professional (ProjectID, TopicDescription) 
-Values	(6, "Explores vascular sonography and recent technological advancements to the professional industry");
+Values	(22, "Explores how LLMs are used in the world and how they affect society's views on the world."),
+		(23, "Finds various examples of Fibonnacci's sequence seen in the world and explores their meanings."),
+        (24, "Researches modern vascular technology, its uses in the industry, and how it can be improved.");
 
-SELECT DISTINCT Project.ProjectName, Professional.TopicDescription, Student.StudentName
+SELECT DISTINCT Project.ProjectName, Professional.TopicDescription, Student.StudentName, Faculty.FacultyName, Project.SchoolID
 FROM Professional JOIN Project JOIN Faculty JOIN Student
 WHERE Professional.ProjectID = Project.ProjectID
-AND Project.StudentID = Student.StudentID;
+AND Project.StudentID = Student.StudentID
+AND Project.FacultyID = Faculty.FacultyID;
 
 
-/*Deletion Test query*/
+/*Deletion Test query
 DELETE FROM GradSchool WHERE SchoolID = 3;
 SELECT * FROM Faculty WHERE SchoolID = 3;
 SELECT * FROM Student WHERE SchoolID = 3;
@@ -225,3 +291,5 @@ SELECT * FROM Faculty JOIN Student WHERE Faculty.SchoolID = Student.SchoolID;
 SELECT * FROM GradSchool;
 SELECT Faculty.FacultyName, Project.ProjectName, Faculty.SchoolID
 FROM Project JOIN Faculty WHERE Project.FacultyID = Faculty.FacultyID;
+
+Unselect if the deletion test is desired */
