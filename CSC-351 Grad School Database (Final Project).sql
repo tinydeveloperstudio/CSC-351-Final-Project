@@ -40,7 +40,7 @@ SELECT * FROM GradSchool;
 
 SELECT * FROM GradSchool WHERE SchoolCity LIKE "Milwaukee";
 
-/* Query to test if duplicate schools can be entered with name and city 
+/* Query to test if duplicate schools can be entered with name and city
 INSERT INTO GradSchool (SchoolName, SchoolCity, SchoolEmail) 
 Values	("Carroll University", "Waukesha", "carrollu@example.edu");
 Will error if the entries above are inserted*/
@@ -88,8 +88,9 @@ CREATE TABLE Student (
 									REFERENCES Department(DepartmentID)
                                     ON DELETE CASCADE
                                     ON UPDATE CASCADE,
-	CONSTRAINT		StudentAK		UNIQUE (StudentName, DepartmentID, SchoolID),
-    CONSTRAINT		StudentSchoolAK	UNIQUE (StudentID, SchoolID)
+	CONSTRAINT		StudentDeptAK	UNIQUE (StudentName, DepartmentID),
+    CONSTRAINT		StudentSchoolAK	UNIQUE (StudentName, SchoolID),
+    CONSTRAINT		StudeentAK		UNIQUE (StudentID, SchoolID)
 );
 
 /*Test queries*/
@@ -110,7 +111,7 @@ Values	("John Smith", 2, 3, "jsmith@example.edu", "Physics"),
 
 /*Test query for duplicate students. Students can only belong to one department, & school, and have one ID
 INSERT INTO Student (StudentName, DepartmentID, SchoolID, StudentEmail, StudentMajor)
-VALUES ("John Smith", 2, 4, "jsmish@example.edu", "Physics"); 
+VALUES ("John Smith", 2, 5, "jsmish@example.edu", "Physics"); 
 Will fail if the entries above are inserted*/
 
 SELECT Student.StudentName, GradSchool.SchoolName 
@@ -134,8 +135,9 @@ CREATE TABLE Faculty (
 										REFERENCES GradSchool(SchoolID)
 										ON DELETE CASCADE
                                         ON UPDATE CASCADE,
-	CONSTRAINT		FacultyFK			UNIQUE (FacultyName, DepartmentID, SchoolID),
-    CONSTRAINT		FacultySchoolAK		UNIQUE (FacultyID, SchoolID)
+	CONSTRAINT		FacultyDeptFK		UNIQUE (FacultyName, DepartmentID),
+    CONSTRAINT		FacultySchoolAK		UNIQUE (FacultyName, SchoolID),
+    CONSTRAINT		FacultyAK			UNIQUE (FacultyID, SchoolID)
 );
 
 /*Test queries*/
@@ -225,9 +227,9 @@ CREATE TABLE Academic (
 
 /*Test queries*/
 INSERT INTO Academic (ProjectID, TopicDescription) 
-Values	(17, "Explores the various applications of aerospace principles in real world scenarios."),
-		(18, "Researches how personal information about business CEOs can affect their business's stock."),
-        (19, "Finds examples of AI being used in regards to education and how they affect students.");
+Values	(1, "Explores the various applications of aerospace principles in real world scenarios."),
+		(2, "Researches how personal information about business CEOs can affect their business's stock."),
+        (3, "Finds examples of AI being used in regards to education and how they affect students.");
 
 SELECT DISTINCT Project.ProjectName, Academic.TopicDescription, Student.StudentName, Faculty.FacultyName, Project.SchoolID
 FROM Academic JOIN Project JOIN Faculty JOIN Student
@@ -249,8 +251,8 @@ CREATE TABLE Personal (
 
 /*Test Queries*/
 INSERT INTO Personal (ProjectID, TopicDescription) 
-Values	(20, "Dives into the areas of intersection between art and technology in media."),
-		(21, "Researches and reverse engineers various soup recipes to understand what went into the process of creating them.");
+Values	(4, "Dives into the areas of intersection between art and technology in media."),
+		(5, "Researches and reverse engineers various soup recipes to understand what went into the process of creating them.");
 
 SELECT DISTINCT Project.ProjectName, Personal.TopicDescription, Student.StudentName, Faculty.FacultyName, Project.SchoolID
 FROM Personal JOIN Project JOIN Faculty JOIN Student
@@ -272,9 +274,9 @@ CREATE TABLE Professional (
 
 /*Test queries*/
 INSERT INTO Professional (ProjectID, TopicDescription) 
-Values	(22, "Explores how LLMs are used in the world and how they affect society's views on the world."),
-		(23, "Finds various examples of Fibonnacci's sequence seen in the world and explores their meanings."),
-        (24, "Researches modern vascular technology, its uses in the industry, and how it can be improved.");
+Values	(6, "Explores how LLMs are used in the world and how they affect society's views on the world."),
+		(7, "Finds various examples of Fibonnacci's sequence seen in the world and explores their meanings."),
+        (8, "Researches modern vascular technology, its uses in the industry, and how it can be improved.");
 
 SELECT DISTINCT Project.ProjectName, Professional.TopicDescription, Student.StudentName, Faculty.FacultyName, Project.SchoolID
 FROM Professional JOIN Project JOIN Faculty JOIN Student
