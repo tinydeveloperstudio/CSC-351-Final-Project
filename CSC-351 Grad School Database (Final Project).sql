@@ -239,7 +239,7 @@ SELECT * FROM Project;
 
 /*An academic project needs all the values to exist, so not null*/
 CREATE TABLE Academic (
-	ProjectID					INT				NOT NULL,
+	ProjectID					INT				UNIQUE NOT NULL,
     TopicDescription			TEXT			NOT NULL,
     
     CONSTRAINT			ProjectPK				PRIMARY KEY (ProjectID),
@@ -268,7 +268,7 @@ Values	(1, null);
 
 /*A personal project needs all the values to exist, so not null*/
 CREATE TABLE Personal (
-	ProjectID					INT				NOT NULL,
+	ProjectID					INT				UNIQUE NOT NULL,
     TopicDescription			TEXT			NOT NULL,
     
     CONSTRAINT			ProjectPersonalPK		PRIMARY KEY (ProjectID),
@@ -296,7 +296,7 @@ Values	(1, null);
 
 /*A professional project needs all the values to exist, so not null*/
 CREATE TABLE Professional (
-	ProjectID					INT				NOT NULL,
+	ProjectID					INT				UNIQUE NOT NULL,
     TopicDescription			TEXT			NOT NULL,
     
     CONSTRAINT			ProjectProfessionalPK	PRIMARY KEY (ProjectID),
