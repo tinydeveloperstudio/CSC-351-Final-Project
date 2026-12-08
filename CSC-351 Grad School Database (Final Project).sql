@@ -255,7 +255,7 @@ Values	(1, "Explores the various applications of aerospace principles in real wo
 		(2, "Researches how personal information about business CEOs can affect their business's stock."),
         (3, "Finds examples of AI being used in regards to education and how they affect students.");
 
-SELECT DISTINCT Project.ProjectName, Academic.TopicDescription, Student.StudentName, Faculty.FacultyName, Project.SchoolID
+SELECT Project.ProjectName, Academic.TopicDescription, Student.StudentName, Faculty.FacultyName, Project.SchoolID
 FROM Academic JOIN Project JOIN Faculty JOIN Student
 WHERE Academic.ProjectID = Project.ProjectID
 AND Project.StudentID = Student.StudentID
@@ -283,7 +283,7 @@ INSERT INTO Personal (ProjectID, TopicDescription)
 Values	(4, "Dives into the areas of intersection between art and technology in media."),
 		(5, "Researches and reverse engineers various soup recipes to understand what went into the process of creating them.");
 
-SELECT DISTINCT Project.ProjectName, Personal.TopicDescription, Student.StudentName, Faculty.FacultyName, Project.SchoolID
+SELECT Project.ProjectName, Personal.TopicDescription, Student.StudentName, Faculty.FacultyName, Project.SchoolID
 FROM Personal JOIN Project JOIN Faculty JOIN Student
 WHERE Personal.ProjectID = Project.ProjectID
 AND Project.StudentID = Student.StudentID
@@ -312,7 +312,7 @@ Values	(6, "Explores how LLMs are used in the world and how they affect society'
 		(7, "Finds various examples of Fibonnacci's sequence seen in the world and explores their meanings."),
         (8, "Researches modern vascular technology, its uses in the industry, and how it can be improved.");
 
-SELECT DISTINCT Project.ProjectName, Professional.TopicDescription, Student.StudentName, Faculty.FacultyName, Project.SchoolID
+SELECT Project.ProjectName, Professional.TopicDescription, Student.StudentName, Faculty.FacultyName, Project.SchoolID
 FROM Professional JOIN Project JOIN Faculty JOIN Student
 WHERE Professional.ProjectID = Project.ProjectID
 AND Project.StudentID = Student.StudentID
