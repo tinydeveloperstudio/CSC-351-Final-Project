@@ -40,10 +40,15 @@ SELECT * FROM GradSchool;
 
 SELECT * FROM GradSchool WHERE SchoolCity LIKE "Milwaukee";
 
-/* Query to test if duplicate schools can be entered with name and city
+/*Query to test if duplicate schools can be entered with name and city*
 INSERT INTO GradSchool (SchoolName, SchoolCity, SchoolEmail) 
 Values	("Carroll University", "Waukesha", "carrollu@example.edu");
-Will error if the entries above are inserted*/
+*Will error if the entries above are inserted*/
+
+/*Query to test if schools with null can be entered*
+INSERT INTO GradSchool (SchoolName, SchoolCity, SchoolEmail) 
+Values	(null, null, "carrollu@example.edu");
+*Will error if the entries above are inserted*/
 
 
 /*A department needs all the values to exist, so not null*/
@@ -53,6 +58,11 @@ CREATE TABLE Department (
     
     CONSTRAINT		DepartmentPK	PRIMARY KEY (DepartmentID)
 );
+
+/*Query to test if departments with null can be entered*
+INSERT INTO Department (DepartmentName) 
+Values	(null);
+*Will error if the entries above are inserted*/
 
 /*Test queries*/
 INSERT INTO Department (DepartmentName) 
@@ -109,10 +119,15 @@ Values	("John Smith", 2, 3, "jsmith@example.edu", "Physics"),
         ("Phillip Jankero", 1, 7, "pjankero@example.edu", "Investing"),
         ("Jennifer Romanov", 10, 13, "jromanav@example.edu", "Defense Law");
 
-/*Test query for duplicate students. Students can only belong to one department, & school, and have one ID
+/*Test query for duplicate students. Students can only belong to one department, & school, and have one ID*
 INSERT INTO Student (StudentName, DepartmentID, SchoolID, StudentEmail, StudentMajor)
-VALUES ("John Smith", 2, 5, "jsmish@example.edu", "Physics"); 
-Will fail if the entries above are inserted*/
+VALUES ("John Smith", 2, 5, "jsmish@example.edu", "Physics");
+*Will fail if the entries above are inserted*/
+
+/*Query to test if students with null can be entered*
+INSERT INTO Student (StudentName, DepartmentID, SchoolID, StudentEmail, StudentMajor) 
+Values	(null, null, 3, null, null);
+*Will error if the entries above are inserted*/
 
 SELECT Student.StudentName, GradSchool.SchoolName 
 FROM Student JOIN GradSchool WHERE Student.SchoolID = GradSchool.SchoolID
@@ -156,11 +171,15 @@ Values	("Dr. Harry Potter", 2, 3, "hpotter@example.edu"),
         ("Dr. Glen Jean", 1, 7, "gjean@example.edu"),
         ("Dr. Adam Hand", 10, 13, "ahand@example.edu");
 
-/*Test query for duplicate faculty (cannot have duplicates)
+/*Test query for duplicate faculty (cannot have duplicates)*
 INSERT INTO Faculty (FacultyName, DepartmentID, SchoolID, FacultyEmail) 
 Values	("Dr. Harry Potter", 2, 3, "hpotter@example.edu");
-Will error if the entries above are inserted*/
+*Will error if the entries above are inserted*/
 
+/*Query to test if faculty with null can be entered*
+INSERT INTO Faculty (FacultyName, DepartmentID, SchoolID, FacultyEmail) 
+Values	(null, null, 3, null);
+*Will error if the entries above are inserted*/
 
 SELECT Faculty.FacultyName, GradSchool.SchoolName, Department.DepartmentName, Faculty.SchoolID
 FROM Faculty JOIN GradSchool JOIN Department
@@ -200,10 +219,15 @@ Values	(1, 1, "Aerospace Principles for Efficient Space Travel", '2025-01-07', '
         (7, 7, "Fibonnacci's Sequence and Examples in Life", '2026-12-02', NULL, 8),
         (8, 8, "Vascular Technology as it is Applied in the World", '2026-08-25', NULL, 12);
 
-/*Test query for student and faculty from different schools
+/*Test query for student and faculty from different schools*
 INSERT INTO Project (StudentID, FacultyID, ProjectName, StartDate, EndDate, SchoolID) 
 Values	(1, 2, "Aerospace Principles for Efficient Space Travel", '2025-01-07', '2026-06-07', 3);
-Will error if the above entries are inserted*/
+*Will error if the above entries are inserted*/
+
+/*Query to test if faculty with null can be entered*
+INSERT INTO Project (StudentID, FacultyID, ProjectName, StartDate, EndDate, SchoolID) 
+Values	(1, 2, null, '2025-01-07', '2026-06-07', 3);
+*Will error if the entries above are inserted*/
         
 SELECT Student.StudentName, Faculty.FacultyName, Project.ProjectName, Project.StartDate, Project.EndDate, Project.ProjectID
 FROM Project JOIN Student JOIN Faculty
@@ -237,6 +261,11 @@ WHERE Academic.ProjectID = Project.ProjectID
 AND Project.StudentID = Student.StudentID
 AND Project.FacultyID = Faculty.FacultyID;
 
+/*Query to test if faculty with null can be entered*
+INSERT INTO Academic (ProjectID, TopicDescription) 
+Values	(1, null);
+*Will error if the entries above are inserted*/
+
 /*A personal project needs all the values to exist, so not null*/
 CREATE TABLE Personal (
 	ProjectID					INT				NOT NULL,
@@ -259,6 +288,11 @@ FROM Personal JOIN Project JOIN Faculty JOIN Student
 WHERE Personal.ProjectID = Project.ProjectID
 AND Project.StudentID = Student.StudentID
 AND Project.FacultyID = Faculty.FacultyID;
+
+/*Query to test if faculty with null can be entered*
+INSERT INTO Personal (ProjectID, TopicDescription) 
+Values	(1, null);
+*Will error if the entries above are inserted*/
 
 /*A professional project needs all the values to exist, so not null*/
 CREATE TABLE Professional (
@@ -284,14 +318,21 @@ WHERE Professional.ProjectID = Project.ProjectID
 AND Project.StudentID = Student.StudentID
 AND Project.FacultyID = Faculty.FacultyID;
 
+/*Query to test if faculty with null can be entered*
+INSERT INTO Professional (ProjectID, TopicDescription) 
+Values	(1, null);
+*Will error if the entries above are inserted*/
 
-/*Deletion Test query
-DELETE FROM GradSchool WHERE SchoolID = 3;
-SELECT * FROM Faculty WHERE SchoolID = 3;
-SELECT * FROM Student WHERE SchoolID = 3;
-SELECT * FROM Faculty JOIN Student WHERE Faculty.SchoolID = Student.SchoolID;
+
+/*Deletion Test query*
+DELETE FROM GradSchool WHERE SchoolID = 18;
+SELECT * FROM Faculty WHERE SchoolID = 18;
+SELECT * FROM Student WHERE SchoolID = 18;
+SELECT * FROM Project WHERE SchoolID = 18;
 SELECT * FROM GradSchool;
-SELECT Faculty.FacultyName, Project.ProjectName, Faculty.SchoolID
-FROM Project JOIN Faculty WHERE Project.FacultyID = Faculty.FacultyID;
+/*Deletes the last test school in the database*/
 
-Unselect if the deletion test is desired */
+/*Reinsert the deleted test data if desired*
+INSERT INTO GradSchool (SchoolName, SchoolCity, SchoolEmail) 
+Values	("University of Nevada - Reno", "Reno", "unr@example.edu");
+/*Uncomment to insert*/
